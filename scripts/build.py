@@ -44,9 +44,16 @@ def main():
     ]
     subprocess.run(cmd, check=True)
 
+    def pick(*names):
+        for name in names:
+            p = BUILD / name
+            if p.exists():
+                return p
+        return BUILD / names[-1]
+
     segments = {
-        "bootloader.bin": BUILD / "bootloader.bin",
-        "partitions.bin": BUILD / "partitions.bin",
+        "bootloader.bin": pick("sheep.ino.bootloader.bin", "bootloader.bin"),
+        "partitions.bin": pick("sheep.ino.partitions.bin", "partitions.bin"),
         "boot_app0.bin": find_boot_app0(),
         "sheep.bin": OUT / "sheep.ino.bin",
     }

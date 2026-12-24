@@ -39,7 +39,7 @@ def main():
     cmd = [
         "arduino-cli", "compile", "--fqbn", FQBN,
         "--build-path", str(BUILD),
-        "--output-dir", str(OUT),
+        "--output-dir", str(BUILD),
         str(SKETCH),
     ]
     subprocess.run(cmd, check=True)
@@ -55,15 +55,18 @@ def main():
         "bootloader.bin": pick("sheep.ino.bootloader.bin", "bootloader.bin"),
         "partitions.bin": pick("sheep.ino.partitions.bin", "partitions.bin"),
         "boot_app0.bin": find_boot_app0(),
-        "sheep.bin": OUT / "sheep.ino.bin",
+        "sheep.bin": BUILD / "sheep.ino.bin",
     }
     OUT.mkdir(parents=True, exist_ok=True)
     for name, src in segments.items():
         if not src.exists():
             raise SystemExit("Missing segment: " + str(src))
         shutil.copy2(src, OUT / name)
+    for stale in OUT.glob("*.bin"):
+        if stale.name not in segments:
+            stale.unlink()
 
-    merged = OUT / "sheep.ino.merged.bin"
+    merged = BUILD / "sheep.ino.merged.bin"
     if merged.exists():
         shutil.copy2(merged, ROOT / "firmware" / "cybersheep-merged-16MB.bin")
 

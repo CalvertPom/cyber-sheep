@@ -4,6 +4,8 @@
 
 **[打开浏览器烧录](https://calvertpom.github.io/cyber-sheep/) · [下载稳定固件](https://github.com/CalvertPom/cyber-sheep/releases/latest) · [详细烧录说明](FLASHING.md) · [从买到玩（图文指引）](docs/从买到玩.html)**
 
+![赛博羊圈游戏界面：棱镜屏幕画面与手机网页控制台](docs/images/ui-overview.png)
+
 当前稳定版 **V1 / SHEEP_STABLE_V1**，已在 ESP32-S3 N16R8 + 1.54 英寸 ST7789 240×240 上实机验证，帧缓冲整屏推送、固定 25 FPS，画面稳定不闪烁。
 
 ## 可以做什么
@@ -45,6 +47,10 @@
 4. 手机浏览器打开 **http://192.168.4.1/**，首次打开会锚定手机时间，从第一天·春季开始；之后点「喂食(全体)」即可看羊跑来吃胡萝卜。
 
 浏览器烧录需要电脑 Web Serial 支持；iPhone Safari 可用于互动，不用于 USB 烧录。也可下载 Release 中的一键包并按 [FLASHING.md](FLASHING.md) 用 Windows 双击 `一键烧录.bat` 烧录。
+
+![羊圈屏幕画面示意：春季晴天，三只黑皮白毛羊与四季树](docs/images/screen-scene.png)
+
+![手机网页控制台](docs/images/web-ui.png)
 
 ## 从源码编译
 

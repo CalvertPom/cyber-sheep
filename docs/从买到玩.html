@@ -15,6 +15,12 @@ pre{padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:6px}
 li{margin:7px 0}
 .stepno{display:inline-block;background:#3f8a5a;color:#fff;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font-size:14px;margin-right:6px}
 a{color:#154886}
+figure{margin:18px 0 6px;text-align:center}
+figure img{max-width:100%;border-radius:12px;border:1px solid #d7dde5;box-shadow:0 6px 24px rgba(15,35,60,.14)}
+figcaption{font-size:13.5px;color:#5c6675;margin-top:8px;line-height:1.65}
+.shots{display:flex;gap:16px;align-items:flex-start;margin:16px 0}
+.shots figure{flex:1;margin:0}
+@media(max-width:720px){.shots{flex-direction:column}}
 @media print{body{margin:0;max-width:none}h2{break-after:avoid}table,.note,.warn{break-inside:avoid}a{color:inherit}}
 </style><main>
 
@@ -22,9 +28,20 @@ a{color:#154886}
 <p><b>免装 Arduino、免装库、免编译。</b>把压缩包解压到电脑，双击 <code>一键烧录.bat</code>，约 1.5 分钟把固件写进板子，接上分光棱镜，手机连热点就能撸羊。全程只需要一台 Windows 电脑和一根能传数据的 Type-C 线。</p>
 <p class="note">本版固件采用<b>整帧内存缓冲 + 30MHz 一次整屏推送 + 固定 25 FPS</b>，画面稳定顺滑，不会逐帧闪烁。三只黑皮白毛羊会各自溜达、长毛、拉粑粑，支持喂食（<b>从空中丢下胡萝卜，羊跑过去吃，吃完兴奋咩咩叫 2–3 声</b>）、撸羊（<b>开心撒欢跑一圈，弹跳并一路飘爱心</b>）、剪毛、拍屁股（Q弹）、清理（<b>棕黄色一圈圈盘绕的便便</b>），配四季树与晴/乌云/雷雨/下雪/落叶天气，一年 = 4 天、每天一个季度，羊不会死。</p>
 
+<h2>游戏界面</h2>
+<figure>
+  <img src="images/ui-overview.png" alt="赛博羊圈游戏界面：左侧为棱镜屏幕里的青草地羊圈，右侧为手机网页控制台">
+  <figcaption>左：棱镜里的屏幕画面（240×240，画面示意）。右：手机网页控制台（实际界面截图）。</figcaption>
+</figure>
+<div class="shots">
+  <figure><img src="images/screen-scene.png" alt="棱镜屏幕画面"><figcaption><b>棱镜屏幕画面</b>：黑底天空下三只黑皮白毛羊远小近大排开，中间是春季开花树；近处小羊刚吃完胡萝卜，头顶弹出「BAA~」气泡并带声波与音符；左上角为季度 / 天气 / 三项状态 HUD。</figcaption></figure>
+  <figure><img src="images/web-ui.png" alt="手机网页控制台"><figcaption><b>手机网页控制台</b>：先选小黑 / 二黑 / 三黑，再点背或头撸羊、点屁股拍一下（Q弹），或用按钮喂食丢胡萝卜、剪羊毛、清便便，并按当季切换天气。</figcaption></figure>
+</div>
+
 <h2>0. 这个包里有什么</h2>
 <table><tr><th>文件</th><th>用途</th></tr>
 <tr><td><code>赛博羊圈-从买到玩.html</code></td><td>本指引，双击阅读，可打印成 PDF</td></tr>
+<tr><td><code>images/</code></td><td>指引中引用的游戏界面截图与画面示意（界面总览、手机控制台、屏幕画面）</td></tr>
 <tr><td><code>一键烧录.bat</code></td><td>Windows 双击运行，自动调用烧录工具写入固件</td></tr>
 <tr><td><code>esptool.exe</code></td><td>官方烧录程序单文件，免安装、免 Python，脚本会自动调用</td></tr>
 <tr><td><code>cybersheep-merged-16MB.bin</code></td><td>已编译好的完整固件镜像（含启动程序、分区表、羊圈程序），烧录地址 <code>0x0</code></td></tr>

@@ -57,7 +57,7 @@ arduino-cli lib install "Adafruit GFX Library@1.13.0" "Adafruit ST7735 and ST778
 python3 scripts/build.py
 ```
 
-构建使用 `esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi`。也可在 Arduino IDE 中打开 `CyberSheep/sheep.ino`（主文件名必须与文件夹一致），选择 ESP32S3 Dev Module、16MB Flash、OPI PSRAM、USB CDC On Boot Disabled，上传速率设为 115200，然后编译上传。国内网络若 GitHub 拉取板卡包缓慢，可把索引换成 `https://arduino.me/packages/esp32.json` 镜像。
+构建使用 `esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi`。也可在 Arduino IDE 中打开 `sheep/sheep.ino`（主文件名必须与文件夹一致），选择 ESP32S3 Dev Module、16MB Flash、OPI PSRAM、USB CDC On Boot Disabled，上传速率设为 115200，然后编译上传。国内网络若 GitHub 拉取板卡包缓慢，可把索引换成 `https://arduino.me/packages/esp32.json` 镜像。
 
 修改网页后必须重新编译并刷新手机网页才能加载新页面；更换 GPIO、屏幕驱动或尺寸时需自行适配 `config.h` 并重新编译。
 
@@ -78,7 +78,7 @@ python3 scripts/test.py
 - **网页点了没反应：**手机必须连 `CyberSheep` 热点并打开 `http://192.168.4.1/`；更新固件后请下拉刷新网页，避免加载到旧缓存。
 - **BOOT 键怎么用：**短按（<1.2 秒）给三只一起喂食；长按（≥1.2 秒）立即切换到当前季节的下一种天气，不用手机也可操纵。
 
-更多实现细节见 [技术说明](CyberSheep/README.md)，从买件到开玩的新手向图文指引见 [从买到玩](docs/从买到玩.html)。现有固件不实现 OTA、账号系统、云同步或精确测距。
+更多实现细节见 [技术说明](sheep/README.md)，从买件到开玩的新手向图文指引见 [从买到玩](docs/从买到玩.html)。现有固件不实现 OTA、账号系统、云同步或精确测距。
 
 ## 开源许可
 

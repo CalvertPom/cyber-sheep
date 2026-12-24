@@ -43,7 +43,7 @@
 <p class="note"><b>COM 口排查：</b>若插拔前后<b>设备列表毫无变化</b>，<b>第一优先换「传数据版」Type-C 线</b>，再换电脑机箱后置 USB 口、板子另一个 Type-C 口；若新增设备不是 <code>Ports / 串行设备</code>，说明插在了标 <code>USB</code> 的原生口，改插标 <code>COM</code> 的口。识别成功后不要同时打开多个串口监视器或烧录工具占用该端口。</p>
 
 <h3>3.2 项目文件与编译设置</h3>
-<p>源码路径：本仓库 <code>CyberSheep/</code> 目录（共 5 个源码文件，必须保持在同一文件夹）。<b>注意：Arduino 要求主 .ino 文件名与所在文件夹同名，因此本目录的主程序已命名为 <code>sheep.ino</code>。</b></p>
+<p>源码路径：本仓库 <code>sheep/</code> 目录（共 5 个源码文件，必须保持在同一文件夹）。<b>注意：Arduino 要求主 .ino 文件名与所在文件夹同名，因此文件夹与主程序都叫 <code>sheep</code>，不可随意改名。</b></p>
 <table><tr><th>文件</th><th>作用</th></tr>
 <tr><td><code>sheep.ino</code></td><td>主程序：状态机、四季天气、时间推进、存档、互动处理。Arduino IDE 打开这个文件</td></tr>
 <tr><td><code>config.h</code></td><td>引脚定义与可调参数（<code>TIME_SCALE</code>、热点名、天气切换间隔等）</td></tr>
@@ -62,7 +62,7 @@
 <h3>3.3 上传步骤表</h3>
 <table><tr><th>步骤</th><th>操作</th><th>判断标准 / 出错处理</th></tr>
 <tr><td>1</td><td>先按第 2 节接好 8 根线，再用数据线插板子 <code>COM</code> 口与电脑后置 USB 口</td><td>设备管理器出现 COMx；板子电源灯亮</td></tr>
-<tr><td>2</td><td>Arduino IDE「文件 → 打开」，选 <code>CyberSheep/sheep.ino</code></td><td>同目录的 .h 标签页自动出现，不要单独打开 .h</td></tr>
+<tr><td>2</td><td>Arduino IDE「文件 → 打开」，选 <code>sheep/sheep.ino</code></td><td>同目录的 .h 标签页自动出现，不要单独打开 .h</td></tr>
 <tr><td>3</td><td>调试四季时，把 <code>config.h</code> 的 <code>TIME_SCALE</code> 改为 <code>1440</code>（约 4 分钟走完四季）；正式玩改回 <code>1</code></td><td>正式长期运行务必用 1，否则季节会飞速轮转</td></tr>
 <tr><td>4</td><td>按 3.2 表设置开发板、Flash、PSRAM、Port，点「✓ 验证」编译一次</td><td>底部显示「编译完成」，无红色报错</td></tr>
 <tr><td>5</td><td>点「→ 上传」。若卡在 <code>Connecting.....</code>，按住板子 <code>BOOT</code> 键不放，看到开始传输后松手</td><td>出现 <code>Upload complete.</code> 即成功</td></tr>

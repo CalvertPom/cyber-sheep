@@ -5,10 +5,10 @@ import json
 import re
 
 root = Path(__file__).resolve().parents[1]
-cfg = (root / "CyberSheep" / "config.h").read_text(encoding="utf-8")
-ino = (root / "CyberSheep" / "sheep.ino").read_text(encoding="utf-8")
-gfx = (root / "CyberSheep" / "graphics.h").read_text(encoding="utf-8")
-web = (root / "CyberSheep" / "web.h").read_text(encoding="utf-8")
+cfg = (root / "sheep" / "config.h").read_text(encoding="utf-8")
+ino = (root / "sheep" / "sheep.ino").read_text(encoding="utf-8")
+gfx = (root / "sheep" / "graphics.h").read_text(encoding="utf-8")
+web = (root / "sheep" / "web.h").read_text(encoding="utf-8")
 readme = (root / "README.md").read_text(encoding="utf-8")
 flashing = (root / "FLASHING.md").read_text(encoding="utf-8")
 manifest = json.loads((root / "docs" / "manifest.json").read_text(encoding="utf-8"))
@@ -21,6 +21,7 @@ def check(cond, msg):
         errors.append(msg)
 
 
+check((root / "sheep" / "sheep.ino").exists(), "Arduino sketch main file must match folder name (sheep/sheep.ino)")
 PIN_MAP = {
     "TFT_SCLK": 12, "TFT_MOSI": 11, "TFT_RST": 8,
     "TFT_DC": 9, "TFT_CS": 10,

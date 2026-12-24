@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKETCH = ROOT / "CyberSheep"
+SKETCH = ROOT / "sheep"
 BUILD = ROOT / "build"
 OUT = ROOT / "docs" / "firmware"
 FQBN = "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi"

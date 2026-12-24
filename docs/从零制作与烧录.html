@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赛博羊圈：从零制作与烧录</title><style>body{max-width:940px;margin:40px auto;padding:0 22px;color:#202020;background:#fff;font:16px/1.85 system-ui,-apple-system,"Microsoft YaHei",sans-serif}h1{font-size:32px;line-height:1.35}h2{margin-top:38px;border-top:1px solid #ddd;padding-top:20px}h3{font-size:18px}p{margin:14px 0}a{color:#154886}table{border-collapse:collapse;width:100%;margin:20px 0}th,td{border:1px solid #bbb;padding:9px;text-align:left;vertical-align:top}th{background:#eee}code,pre{background:#f1f1f1}code{padding:2px 5px}pre{padding:15px;white-space:pre-wrap;overflow-wrap:anywhere}.note{background:#f2f2f2;border-left:4px solid #555;padding:12px 18px}li{margin:8px 0}@media print{body{margin:0;max-width:none}h2{break-after:avoid}table,.note{break-inside:avoid}a{color:inherit}}</style><main>
+<h1>赛博羊圈 CyberSheep：从零制作与烧录</h1>
+<p>版本：三只黑皮白毛羊 + 四季树 + 四季天气，2026年12月24日。目标是在已实机验证的 Pocket Reef V30 硬件与接线上，直接编译上传羊圈固件。双击即可阅读，也可用浏览器“打印 → 另存为 PDF”。</p>
+<p class="note"><b>不需要 GitHub 账号，也不需要烧录工具的 factory.bin。</b>羊圈目前以 Arduino 源码形式交付，没有预编译合并镜像，因此烧录走 Arduino IDE 编译上传；接线与 Pocket Reef V30 完全相同，不需要重插任何一根线。</p>
+
+<h2>1. 先确认买对硬件</h2>
+<table><tr><th>材料</th><th>建议规格与用途</th></tr>
+<tr><td>开发板 ×1</td><td>ESP32-S3 N16R8，16MB Flash、8MB OPI PSRAM，已焊好排针、有 BOOT/RST 与双 Type-C 口。模组金属罩丝印应能看清 <code>ESP32-S3-N16R8</code>。</td></tr>
+<tr><td>屏幕 ×1</td><td>1.54英寸 ST7789 SPI 彩色 TFT，240×240，8针已焊排针：GND、VCC、SCL、SDA、RST、DC、CS、BL。3.3V 供电与逻辑。</td></tr>
+<tr><td>连接线</td><td>8 根母对母杜邦线（屏幕与开发板均为公排针，直接对插）；40 条装需先逐根拆开。</td></tr>
+<tr><td>USB 数据线</td><td>能传数据的 Type-C 线，插开发板标 <code>COM</code> 的接口。纯充电线只能供电、电脑无 COM 口。</td></tr>
+<tr><td>分光棱镜 ×1</td><td>30×30 mm 分光棱镜（半透半反 5:5），配 1.54 寸屏；装好后 45° 斜置于屏幕上方产生悬浮虚像。未装棱镜也可先点亮屏幕验证。</td></tr>
+<tr><td>电脑与手机</td><td>Windows 电脑装 Arduino IDE 2.x；手机仅需浏览器连热点互动。</td></tr></table>
+
+<h2>2. 断电接线</h2>
+<table><tr><th>屏幕</th><th>ESP32-S3</th></tr>
+<tr><td>GND</td><td>GND</td></tr>
+<tr><td>VCC</td><td>3V3</td></tr>
+<tr><td>BL</td><td>3V3</td></tr>
+<tr><td>SCL / SCK</td><td>GPIO12</td></tr>
+<tr><td>SDA / MOSI</td><td>GPIO11</td></tr>
+<tr><td>RST</td><td>GPIO8</td></tr>
+<tr><td>DC</td><td>GPIO9</td></tr>
+<tr><td>CS</td><td>GPIO10</td></tr></table>
+<p>与 Pocket Reef V30 教程完全一致。BL 和 VCC 可接同一个 3V3 节点，GND 必须接 GND；屏幕上的 SDA/SCL 是 SPI 数据/时钟标识，不是 I²C 默认引脚。按排针旁丝印找孔，不按杜邦线颜色猜。一个孔只插一根线，GND 与 CS 需占两个不同的 GND 孔。全程断电插拔，上电前复核 VCC 未接 5V。</p>
+
+<h2>3. Windows：烧录具体流程</h2>
+<p>先安装软件，再打开源码上传。所有设置集中在下表中，逐项核对即可。</p>
+<p class="note"><b>当前状态（2026-12-24）：</b>ESP32 3.2.1-cn 板卡包、三个 Adafruit 库已装好，羊圈固件已编译并上传至板子（COM3，115200，校验通过）。以下表格用于以后重新烧录或换机时参照。</p>
+
+<h3>3.1 一次性安装</h3>
+<table><tr><th>步骤</th><th>操作</th><th>完成标志</th></tr>
+<tr><td>1</td><td>安装 Arduino IDE 2.x（官网 arduino.cc 下载 Windows 版）</td><td>能正常打开编辑器</td></tr>
+<tr><td>2</td><td>「工具 → 开发板 → 开发板管理器」搜索 <code>esp32</code>，安装 <code>esp32 by Espressif Systems</code> <b>3.2.1-cn</b>（国内镜像，约 1–2 分钟；本机已预装，无需重装）</td><td>开发板菜单出现 ESP32S3 Dev Module</td></tr>
+<tr><td>3</td><td>「工具 → 管理库」安装 <code>Adafruit GFX Library</code>（≥ 1.11）与 <code>Adafruit ST7735 and ST7789 Library</code>（≥ 1.8）</td><td>库列表中版本号达标</td></tr>
+<tr><td>4</td><td>确认串口驱动：插上板子 <code>COM</code> 口后，Win + R 输入 <code>devmgmt.msc</code>，看「端口 (COM 和 LPT)」是否出现 <code>USB 串行设备 (COMx)</code></td><td>记下 COMx（例如 COM3），状态「已启动」</td></tr></table>
+<p class="note"><b>重点：Type-C 线分「传数据版」和「普通充电版」，外观几乎一样。</b>普通充电版只供电源，<b>板子灯会亮，但电脑完全认不到 COM 口、无法烧录</b>。辨别：插手机是否弹「传输文件 / 允许访问设备」，或线身/包装是否标注 <code>USB 2.0</code> / <code>Data</code> / <code>480Mbps</code>；只标快充功率而不提数据的往往是充电线。</p>
+<p><b>更准确的找端口方法：命令行插拔对比（推荐）</b></p>
+<table><tr><th>步骤</th><th>操作</th><th>完成标志</th></tr>
+<tr><td>1</td><td>板子未插 USB 时，按 <code>Win + R</code> 输入 <code>cmd</code>，执行 <code>pnputil /enum-devices /connected &gt; "%USERPROFILE%\Desktop\before.txt"</code></td><td>桌面生成 before.txt</td></tr>
+<tr><td>2</td><td>插上板子标 <code>COM</code> 的 Type-C 口，执行 <code>pnputil /enum-devices /connected &gt; "%USERPROFILE%\Desktop\after.txt"</code></td><td>桌面生成 after.txt</td></tr>
+<tr><td>3</td><td>执行 <code>fc "%USERPROFILE%\Desktop\before.txt" "%USERPROFILE%\Desktop\after.txt"</code></td><td>新增内容含 <code>USB 串行设备 (COMx)</code>、<code>类: Ports</code>、设备 ID <code>USB\VID_1A86&amp;PID_55D3</code>，即记下该 COMx</td></tr></table>
+<p class="note"><b>COM 口排查：</b>若插拔前后<b>设备列表毫无变化</b>，<b>第一优先换「传数据版」Type-C 线</b>，再换电脑机箱后置 USB 口、板子另一个 Type-C 口；若新增设备不是 <code>Ports / 串行设备</code>，说明插在了标 <code>USB</code> 的原生口，改插标 <code>COM</code> 的口。识别成功后不要同时打开多个串口监视器或烧录工具占用该端口。</p>
+
+<h3>3.2 项目文件与编译设置</h3>
+<p>源码路径：本仓库 <code>CyberSheep/</code> 目录（共 5 个源码文件，必须保持在同一文件夹）。<b>注意：Arduino 要求主 .ino 文件名与所在文件夹同名，因此本目录的主程序已命名为 <code>sheep.ino</code>。</b></p>
+<table><tr><th>文件</th><th>作用</th></tr>
+<tr><td><code>sheep.ino</code></td><td>主程序：状态机、四季天气、时间推进、存档、互动处理。Arduino IDE 打开这个文件</td></tr>
+<tr><td><code>config.h</code></td><td>引脚定义与可调参数（<code>TIME_SCALE</code>、热点名、天气切换间隔等）</td></tr>
+<tr><td><code>graphics.h</code></td><td>羊、四季树、天气、青草地的绘制</td></tr>
+<tr><td><code>web.h</code></td><td>手机网页控制台</td></tr>
+<tr><td><code>README.md</code></td><td>参数速查与说明</td></tr></table>
+
+<table><tr><th>Arduino IDE 菜单项</th><th>选择值</th><th>说明</th></tr>
+<tr><td>工具 → 开发板</td><td><code>ESP32S3 Dev Module</code></td><td>必须选 S3，不能选 ESP32 或 C3</td></tr>
+<tr><td>工具 → Flash Size</td><td><code>16MB (128Mb)</code></td><td>对应 N16R8 的 N16</td></tr>
+<tr><td>工具 → PSRAM</td><td><code>OPI PSRAM</code></td><td>对应 N16R8 的 R8，选错会报 PSRAM 错误</td></tr>
+<tr><td>工具 → USB CDC On Boot</td><td>默认 <code>Enabled</code> 或 <code>Disabled</code> 均可</td><td>使用 <code>COM</code> 口 UART 上传不受影响</td></tr>
+<tr><td>工具 → Port</td><td><code>COMx</code>（如 COM3）</td><td>与设备管理器中出现的端口一致</td></tr>
+<tr><td>工具 → Upload Speed</td><td><code>115200</code>（推荐）</td><td>实测 921600 会中途报「The chip stopped responding」，降到 115200 后稳定上传成功</td></tr></table>
+
+<h3>3.3 上传步骤表</h3>
+<table><tr><th>步骤</th><th>操作</th><th>判断标准 / 出错处理</th></tr>
+<tr><td>1</td><td>先按第 2 节接好 8 根线，再用数据线插板子 <code>COM</code> 口与电脑后置 USB 口</td><td>设备管理器出现 COMx；板子电源灯亮</td></tr>
+<tr><td>2</td><td>Arduino IDE「文件 → 打开」，选 <code>CyberSheep/sheep.ino</code></td><td>同目录的 .h 标签页自动出现，不要单独打开 .h</td></tr>
+<tr><td>3</td><td>调试四季时，把 <code>config.h</code> 的 <code>TIME_SCALE</code> 改为 <code>1440</code>（约 4 分钟走完四季）；正式玩改回 <code>1</code></td><td>正式长期运行务必用 1，否则季节会飞速轮转</td></tr>
+<tr><td>4</td><td>按 3.2 表设置开发板、Flash、PSRAM、Port，点「✓ 验证」编译一次</td><td>底部显示「编译完成」，无红色报错</td></tr>
+<tr><td>5</td><td>点「→ 上传」。若卡在 <code>Connecting.....</code>，按住板子 <code>BOOT</code> 键不放，看到开始传输后松手</td><td>出现 <code>Upload complete.</code> 即成功</td></tr>
+<tr><td>6</td><td>上传完成后观察屏幕：应有青草地、树和三只黑皮白毛羊，且持续动画</td><td>上传只覆盖应用分区，自动替换 Pocket Reef，无需删除旧固件、无需点 ERASE</td></tr>
+<tr><td>7</td><td>若画面上下颠倒（通常发生在装好棱镜后），把 <code>config.h</code> 的 <code>TFT_ROTATION</code> 由 <code>0</code> 改 <code>2</code>，重新上传</td><td>屏幕初始化参数已与 Pocket Reef V30 实机验证配置对齐</td></tr></table>
+
+<p class="note"><b>关于旧的 Flash Download Tool：</b>它用于烧录 Pocket Reef 的 <code>pocket-reef-v30-factory.bin</code>。羊圈没有对应的合并 bin，不能用该工具烧录源码。若以后想换回 Pocket Reef，重新用该工具烧 <code>pocket-reef-v30-factory.bin</code> 即可，两套固件可随时来回切，接线完全不用动。</p>
+
+<table><tr><th>编译错误原文</th><th>原因与处理</th></tr>
+<tr><td><code>fillEllipse is not a member of Adafruit_GFX</code></td><td>Adafruit GFX 版本过低，升级到 ≥ 1.11</td></tr>
+<tr><td><code>Adafruit_ST7789.h: No such file</code></td><td>未安装 ST7735/ST7789 库，或库版本低于 1.8</td></tr>
+<tr><td><code>No module selected</code></td><td>开发板选错，改选 <code>ESP32S3 Dev Module</code></td></tr>
+<tr><td><code>PSRAM</code> 相关报错</td><td>PSRAM 选 <code>OPI PSRAM</code>，Flash 选 <code>16MB</code></td></tr>
+<tr><td>上传提示找不到端口 / 端口被占用</td><td>关掉 Flash Download Tool 与串口监视器，重开 Arduino IDE 刷新 Port</td></tr>
+</table>
+
+<h2>4. 手机开始玩</h2>
+<table><tr><th>步骤</th><th>操作</th></tr>
+<tr><td>1</td><td>手机 WiFi 连接热点 <b>CyberSheep</b>（开放网络，无密码）。这是板子自建的本地网络，提示“无互联网 / 仅局域网”属正常，请选择<b>保持连接</b>。</td></tr>
+<tr><td>2</td><td>手机浏览器打开 <b>http://192.168.4.1/</b>。</td></tr>
+<tr><td>3</td><td>网页副标题每 3 秒同步显示当前季节与天气；点「换天气」立即切到当前季节的下一种天气。</td></tr>
+<tr><td>4</td><td>顶部选羊（① 小黑 / ② 二黑 / ③ 三黑），点 SVG 背或头 = <b>撸羊</b>（眯眼 + 开心撒欢跑一圈、弹跳并一路飘爱心），点屁股 = 拍一下（Q弹 + 呆萌回头 + 绒毛飘絮）。</td></tr>
+<tr><td>5</td><td>底部按钮：「喂食(全体)」<b>从空中丢下 4–5 根胡萝卜，三只羊跑过去吃，吃完兴奋连叫 2–3 声「咩~」（气泡 + 声波 + 音符 + 轻跳；无扬声器，仅画面表现）</b>；「撸羊」「剪羊毛」「拍屁股」「清便便」只作用于当前选中的羊；「换天气」顺序切到当季下一种。</td></tr>
+<tr><td>6</td><td><b>「当季天气」直选按钮</b>：只显示当前季节允许的天气，点选即切到该天气并高亮（春：晴/多云/小雨；夏：晴/多云/小雨/雷雨；秋：晴/多云/落叶；冬：晴/多云/下雪），固件校验越季请求。</td></tr>
+<tr><td>7</td><td>开发板 <code>BOOT</code> 键：<b>短按</b>（&lt;1.2 秒）给三只一起喂食；<b>长按</b>（≥1.2 秒）立即切换当前季节的下一种天气，不用手机也能操纵。</td></tr>
+</table>
+<p>网页首次打开会把手机时间下发给板子，将「出生时刻」锚定到当前，从第一天·春季开始；之后断电重开会自动补算离线期间的成长与换季。羊不会死，长时间不喂只会趴着不走，喂食即恢复。</p>
+
+<h2>5. 四季与天气</h2>
+<p>一年 = 4 天，每天 = 一个季度。树干立在羊群中间，春开粉花、夏枝繁叶茂、秋叶橙黄飘落、冬光枝覆雪；草地四季均为明亮的青草地（春嫩绿、夏鲜绿、秋泛黄、冬覆雪），天空保持纯黑以维持棱镜悬浮感。</p>
+<table><tr><th>季度</th><th>树</th><th>典型天气（自动随机切换，18–32 秒一次）</th></tr>
+<tr><td>春</td><td>嫩绿冠 + 粉白花点</td><td>晴 / 多云 / 小雨</td></tr>
+<tr><td>夏</td><td>浓绿饱满树冠</td><td>晴 / 多云 / 雨 / 乌云打雷下雨（每 4.3 秒闪电，天空同步亮起）</td></tr>
+<tr><td>秋</td><td>橙黄红树冠 + 落叶飘落</td><td>晴 / 多云 / 落叶</td></tr>
+<tr><td>冬</td><td>光枝 + 枝头覆雪</td><td>晴 / 多云 / 下雪</td></tr></table>
+
+<h2>6. 常调参数（都在 config.h）</h2>
+<table><tr><th>参数</th><th>含义</th><th>默认</th></tr>
+<tr><td><code>TIME_SCALE</code></td><td>时间倍速。调试填 <code>1440</code>（4 分钟四季）或 <code>720</code>（8 分钟四季）；正式玩改回 <code>1</code></td><td>1</td></tr>
+<tr><td><code>WEATHER_MIN_MS</code> / <code>WEATHER_MAX_MS</code></td><td>天气自动切换间隔（毫秒）</td><td>18000 / 32000</td></tr>
+<tr><td><code>TFT_ROTATION</code></td><td>屏幕与棱镜成像方向校正</td><td>0（装棱镜后若倒置改 2）</td></tr>
+<tr><td><code>AP_SSID</code></td><td>手机连接的热点名</td><td>CyberSheep</td></tr>
+<tr><td><code>HUNGER_DECAY</code> / <code>POOP_INTERVAL</code> / <code>WOOL_GROW_RATE</code></td><td>饥饿衰减 / 排便间隔 / 长毛速度</td><td>0.06 / 3600 / 0.8</td></tr>
+</table>
+
+<h2>7. 故障速查</h2>
+<table><tr><th>现象</th><th>原因与处理</th></tr>
+<tr><td>屏幕全黑</td><td>核对 8 根线，尤其 VCC 在 3V3、GND 接实、BL 接 3V3；确认已上传固件而非仅供电</td></tr>
+<tr><td>花屏或画面倒置</td><td>检查 SCL=12 / SDA=11 / RST=8 / DC=9 / CS=10；倒置则把 <code>TFT_ROTATION</code> 在 0 与 2 之间切换</td></tr>
+<tr><td>晃动杜邦线画面闪烁</td><td>母头偏松，换质量好的镀金母对母线，或用尖嘴钳轻夹塑料胶壳侧面</td></tr>
+<tr><td>电脑无 COM 口</td><td><b>优先换「传数据版」Type-C 线（普通充电版灯亮但无数据通信）</b>；插板子 <code>COM</code> 口与电脑后置 USB 口；用 <code>pnputil /enum-devices /connected</code> 对比插拔差异</td></tr>
+<tr><td>手机连热点后打不开网页</td><td>等 3–5 秒刷新 <code>http://192.168.4.1/</code>；关闭 VPN / 私人 DNS；保持连接不要断开“无互联网”热点</td></tr>
+<tr><td>想换回 Pocket Reef</td><td>用 Flash Download Tool 重烧 <code>pocket-reef-v30-factory.bin</code>，地址 <code>0x0</code>，勾选 <code>DoNotChgBin</code>，接线不动</td></tr>
+</table>
+</main></html>
